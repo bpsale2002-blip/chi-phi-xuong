@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root{--blue:#1565c0;--blue2:#e3f0fd;--line:#d6e2f0;--txt:#1b2a3a;--muted:#6b7c90;--red:#c62828;--green:#2e7d32;--orange:#ef6c00}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--txt);background:#f5f9fe;font-size:15px}
+  header{background:var(--blue);color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:18px}
+  header small{opacity:.85}
+  nav{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow-x:auto}
+  nav button{flex:1;border:0;background:none;padding:12px 10px;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+  nav button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+  main{padding:14px;max-width:1100px;margin:0 auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .card .l{font-size:13px;color:var(--muted)} .card .v{font-size:20px;font-weight:700;margin-top:4px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--blue2);font-size:13px;color:#264a73;white-space:nowrap}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  tr.click{cursor:pointer} tr.click:hover{background:#f0f6fd}
+  tfoot td{font-weight:700;background:#f7fafd}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .bar input,.bar select{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .btn.red{background:var(--red)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;white-space:nowrap}
+  .t-ok{background:#e6f4ea;color:var(--green)} .t-part{background:#fff3e0;color:var(--orange)} .t-no{background:#fdecea;color:var(--red)}
+  .neg{color:var(--red)} .muted{color:var(--muted);font-size:13px}
+  .modal{position:fixed;inset:0;background:rgba(10,30,60,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:20px 10px}
+  .modal.on{display:flex}
+  .dlg{background:#fff;border-radius:12px;width:100%;max-width:560px;padding:16px}
+  .dlg h3{margin:0 0 12px;color:var(--blue)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid .full{grid-column:1/-1}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+  .dlg input,.dlg select,.dlg textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+  .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .acts .left{margin-right:auto}
+  .klist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .kitem{display:flex;gap:8px;align-items:center;padding:7px 9px;border-bottom:1px solid var(--line)}
+  .kitem:last-child{border-bottom:0}
+  .kitem.on{background:#eef5fd}
+  .dlg .kitem input[type=checkbox]{width:18px;height:18px;flex:none}
+  .kitem .kt{flex:1;font-size:14px;cursor:pointer}
+  .dlg .kitem input.ka{width:120px;flex:none;text-align:right;padding:6px}
+  .pc table{width:100%;border-collapse:collapse;margin:4px 0}
+  .pc td,.pc th{border:1px solid #000;padding:3px 6px;font-size:13px;background:none;color:#000}
+  #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1b2a3a;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30}
+  #loading{text-align:center;padding:40px;color:var(--muted)}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}.hide-m{display:none}}
+  .zh{font-size:.82em;opacity:.75;margin-left:4px;font-weight:400}
+  th .zh,nav button .zh,.card .l .zh{display:block;margin-left:0}
+   
+  #print{display:none}
+  @media print{
+    body{background:#fff}
+    header,nav,main,.modal,#toast{display:none!important}
+    #print{display:block}
+    @page{size:A5 landscape;margin:10mm}
+  }
+  .pc{font-family:'Times New Roman',serif;color:#000;font-size:14px}
+  .pc .top{display:flex;justify-content:space-between}
+  .pc h2{text-align:center;margin:10px 0 2px;font-size:22px;letter-spacing:1px}
+  .pc .c{text-align:center}
+  .pc .row{margin:6px 0}
+  .pc .sign{display:flex;justify-content:space-around;text-align:center;margin-top:18px}
+  .pc .sign div{width:24%} .pc .sign i{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chi phí sửa sang xưởng mới</h1>
+  <small>Công ty TNHH Việt Thắng</small>
+  <a href="#" onclick="logout();return false" style="float:right;color:#fff;font-size:13px;margin-top:-30px">Thoát · 退出</a>
+</header>
+<nav>
+  <button data-tab="tong" class="on">Tổng quan</button>
+  <button data-tab="khoan">Khoản chi</button>
+  <button data-tab="phieu">Phiếu chi</button>
+  <button data-tab="dutoan">Dự toán</button>
+</nav>
+<main>
+  <div id="loading">Đang tải dữ liệu…</div>
+
+  <section id="tab-tong" hidden>
+    <div class="cards">
+      <div class="card"><div class="l">Tổng dự toán</div><div class="v" id="c-dt">0</div></div>
+      <div class="card"><div class="l">Tổng phải chi</div><div class="v" id="c-tt">0</div></div>
+      <div class="card"><div class="l">Đã thanh toán</div><div class="v" id="c-dtra" style="color:var(--green)">0</div></div>
+      <div class="card"><div class="l">Còn phải trả</div><div class="v" id="c-no" style="color:var(--red)">0</div></div>
+    </div>
+    <div class="box"><table>
+      <thead><tr><th>Hạng mục</th><th class="n">Dự toán</th><th class="n">Phải chi</th><th class="n">Đã trả</th><th class="n">Còn nợ</th><th class="n">Còn lại so với dự toán</th></tr></thead>
+      <tbody id="t-tong"></tbody><tfoot id="f-tong"></tfoot>
+    </table></div>
+    <h3 style="color:var(--blue);margin:6px 0 8px">Còn nợ theo nhà cung cấp / thợ</h3>
+    <div class="box"><table>
+      <thead><tr><th>Nhà cung cấp / Thợ</th><th class="n">Phải chi</th><th class="n">Đã trả</th><th class="n">Còn nợ</th></tr></thead>
+      <tbody id="t-ncc"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-khoan" hidden>
+    <div class="bar">
+      <button class="btn" onclick="openKhoan()">+ Thêm khoản chi</button>
+      <input id="q-khoan" placeholder="Tìm nội dung, thợ…" oninput="renderKhoan()">
+      <select id="f-hm" onchange="renderKhoan()"></select>
+      <select id="f-tt" onchange="renderKhoan()">
+        <option value="">Tất cả trạng thái</option><option value="no">Chưa trả</option><option value="part">Trả một phần</option><option value="ok">Đã trả đủ</option>
+      </select>
+    </div>
+    <div class="box"><table>
+      <thead><tr><th>Mã</th><th>Ngày</th><th>Hạng mục</th><th>Nội dung</th><th class="hide-m">Nhà cung cấp / Thợ</th><th class="n">Thành tiền</th><th class="n">Đã trả</th><th class="n">Còn nợ</th><th>Trạng thái</th></tr></thead>
+      <tbody id="t-khoan"></tbody><tfoot id="f-khoan"></tfoot>
+    </table></div>
+    <div class="muted">Bấm vào một dòng để sửa hoặc lập phiếu chi cho khoản đó.</div>
+  </section>
+
+  <section id="tab-phieu" hidden>
+    <div class="bar">
+      <button class="btn" onclick="openPhieu()">+ Lập phiếu chi</button>
+      <input id="q-phieu" placeholder="Tìm số phiếu, người nhận…" oninput="renderPhieu()">
+      <input type="month" id="f-thang" onchange="renderPhieu()">
+    </div>
+    <div class="box"><table>
+      <thead><tr><th>Số phiếu</th><th>Ngày</th><th>Người nhận</th><th class="hide-m">Khoản chi</th><th>Hình thức</th><th class="n">Số tiền</th></tr></thead>
+      <tbody id="t-phieu"></tbody><tfoot id="f-phieu"></tfoot>
+    </table></div>
+    <div class="muted">Bấm vào một phiếu để sửa hoặc in.</div>
+  </section>
+
+  <section id="tab-dutoan" hidden>
+    <div class="box"><table>
+      <thead><tr><th>Hạng mục</th><th class="n">Dự toán (đ)</th><th></th></tr></thead>
+      <tbody id="t-dutoan"></tbody>
+    </table></div>
+    <div class="bar">
+      <button class="btn ghost" onclick="addDuToanRow()">+ Thêm hạng mục</button>
+      <button class="btn" onclick="saveDuToan()">Lưu dự toán</button>
+    </div>
+    <div class="muted">Hạng mục ở đây cũng là danh sách để chọn khi thêm khoản chi.</div>
+  </section>
+</main>
+
+
+<div class="modal" id="m-khoan"><div class="dlg">
+  <h3 id="k-title">Thêm khoản chi</h3>
+  <input type="hidden" id="k-ma">
+  <div class="grid">
+    <div><label>Ngày</label><input type="date" id="k-ngay"></div>
+    <div><label>Hạng mục</label><select id="k-hm"></select></div>
+    <div class="full"><label>Nội dung công việc / vật tư</label><input id="k-nd" placeholder="vd: Lát gạch nền khu in"></div>
+    <div><label>Nhà cung cấp / Thợ</label><input id="k-ncc" list="dl-ncc"></div>
+    <div><label>SĐT</label><input id="k-sdt" inputmode="tel"></div>
+    <div><label>Số lượng</label><input id="k-sl" inputmode="decimal" oninput="calcTT()"></div>
+    <div><label>ĐVT</label><input id="k-dvt" placeholder="m², bao, công…"></div>
+    <div><label>Đơn giá</label><input id="k-dg" inputmode="numeric" oninput="money(this);calcTT()"></div>
+    <div><label>Thành tiền</label><input id="k-tt" inputmode="numeric" oninput="money(this)"></div>
+    <div class="full"><label>Ghi chú</label><textarea id="k-gc" rows="2"></textarea></div>
+  </div>
+  <div class="muted" style="margin-top:6px">Khoán gọn thì bỏ trống SL, đơn giá và gõ thẳng thành tiền.</div>
+  <div class="acts">
+    <button class="btn red left" id="k-del" onclick="delKhoan()">Xóa</button>
+    <button class="btn ghost" id="k-pay" onclick="payFromKhoan()">Lập phiếu chi</button>
+    <button class="btn ghost" onclick="closeM('m-khoan')">Đóng</button>
+    <button class="btn" onclick="saveKhoan()">Lưu</button>
+  </div>
+</div></div>
+<datalist id="dl-ncc"></datalist>
+
+
+<div class="modal" id="m-phieu"><div class="dlg">
+  <h3 id="p-title">Lập phiếu chi</h3>
+  <input type="hidden" id="p-so">
+  <div class="grid">
+    <div><label>Ngày</label><input type="date" id="p-ngay"></div>
+    <div><label>Hình thức</label><select id="p-ht"><option value="Tiền mặt">Tiền mặt</option><option value="Chuyển khoản">Chuyển khoản</option></select></div>
+    <div class="full"><label>Chi cho khoản (chọn được nhiều khoản)</label>
+      <input id="p-find" placeholder="Lọc theo thợ, nội dung, mã…" oninput="filterKhoanList()" style="margin-bottom:6px">
+      <div id="p-list" class="klist"></div></div>
+    <div><label>Người nhận</label><input id="p-nn" list="dl-ncc"></div>
+    <div><label>Tổng số tiền</label><input id="p-st" readonly style="background:#f3f7fc;font-weight:700"></div>
+    <div class="full"><label>Lý do chi</label><input id="p-ld" oninput="this.dataset.edited=1"></div>
+    <div><label>Người chi</label><input id="p-nc"></div>
+    <div><label>Ghi chú</label><input id="p-gc"></div>
+  </div>
+  <div class="muted" id="p-hint" style="margin-top:6px"></div>
+  <div class="acts">
+    <button class="btn red left" id="p-del" onclick="delPhieu()">Xóa</button>
+    <button class="btn ghost" id="p-print" onclick="printPhieu(document.getElementById('p-so').value)">In phiếu</button>
+    <button class="btn ghost" onclick="closeM('m-phieu')">Đóng</button>
+    <button class="btn" onclick="savePhieu(false)">Lưu</button>
+    <button class="btn" id="p-saveprint" onclick="savePhieu(true)">Lưu &amp; In</button>
+  </div>
+</div></div>
+
+
+<div class="modal" id="m-login"><div class="dlg" style="max-width:360px;margin-top:60px">
+  <h3 id="l-title">Nhập mã PIN</h3>
+  <input type="password" id="l-pin" onkeydown="if(event.key==='Enter')doLogin()">
+  <div class="muted" id="l-hint" style="margin-top:6px"></div>
+  <div class="acts"><button class="btn" onclick="doLogin()">Vào app <span class="zh">进入</span></button></div>
+</div></div>
+
+<div id="print"></div>
+<div id="toast"></div>
+
+<script>
+let D = {hangMuc:[],duToan:[],khoan:[],phieu:[]};
+const $ = id => document.getElementById(id);
+const fm = n => (Math.round(Number(n)||0)).toLocaleString('vi-VN');
+const num = s => Number(String(s||'').replace(/[^\d-]/g,''))||0;
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const vnDate = s => s ? s.split('-').reverse().join('/') : '';
+
+function toast(t){ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2500); }
+function fail(e){ toast('Lỗi: '+(e.message||e)); }
+function closeM(id){ $(id).classList.remove('on'); }
+function money(el){ const v=num(el.value); el.value = v ? fm(v) : ''; }
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['tong','khoan','phieu','dutoan'].forEach(x=>$('tab-'+x).hidden = x!==t);
+}
+
+ 
+const API_URL = 'https://script.google.com/macros/s/AKfycbx4P_L_9R99equ1dTEeqolKmnrUEjJ4u4sfax7FMzzezGPx6a0Ad6wVQ3-vGs9pQSOX/exec';
+let PIN = ''; try { PIN = localStorage.getItem('cpx_pin') || ''; } catch(e) {}
+let pinMode = 'login';
+async function callApi(fn, args){
+  const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({fn, args: args||[], pin: PIN})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+function chain(ok, bad){
+  return new Proxy({}, {get(_, k){
+    if (k === 'withSuccessHandler') return f => chain(f, bad);
+    if (k === 'withFailureHandler') return f => chain(ok, f);
+    return (...args) => callApi(k, args).then(d => ok && ok(d)).catch(e => {
+      if (e.message === 'SAI_PIN' || e.message === 'CHUA_CO_PIN') showLogin(e.message === 'SAI_PIN' ? 'Sai mã PIN, nhập lại. / PIN 错误' : '');
+      else (bad || fail)(e);
+    });
+  }});
+}
+const RUN = chain(null, null);
+async function showLogin(hint){
+  $('loading').style.display = 'none';
+  try { const s = await callApi('pinStatus'); pinMode = s.hasPin ? 'login' : 'set'; } catch(e) { pinMode = 'login'; }
+  $('l-title').innerHTML = pinMode === 'set' ? 'Đặt mã PIN mới <span class="zh">设置密码</span>' : 'Nhập mã PIN <span class="zh">输入密码</span>';
+  $('l-hint').textContent = hint || (pinMode === 'set' ? 'Lần đầu dùng: đặt mã PIN (tối thiểu 4 ký tự) để bảo vệ dữ liệu.' : '');
+  $('l-pin').value = ''; $('m-login').classList.add('on'); setTimeout(() => $('l-pin').focus(), 50);
+}
+async function doLogin(){
+  const v = $('l-pin').value.trim(); if (!v) return;
+  try {
+    if (pinMode === 'set') await callApi('setPin', [v]);
+    PIN = v; try { localStorage.setItem('cpx_pin', v); } catch(e) {}
+    closeM('m-login'); $('loading').style.display = ''; load();
+  } catch(e) { $('l-hint').textContent = e.message; }
+}
+function logout(){ PIN = ''; try { localStorage.removeItem('cpx_pin'); } catch(e) {} location.reload(); }
+
+function load(){
+  if (!PIN) return showLogin();
+  RUN.withSuccessHandler(d=>{ D=d; $('loading').style.display='none'; renderAll(); if(!document.querySelector('section:not([hidden])')) showTab('tong'); }).withFailureHandler(fail).getData();
+}
+
+function status(k){ if(k.thanhTien<=0) return ''; if(k.daTra>=k.thanhTien) return 'ok'; if(k.daTra>0) return 'part'; return 'no'; }
+function tag(s){ return {ok:'<span class="tag t-ok">Đã trả đủ</span>',part:'<span class="tag t-part">Trả một phần</span>',no:'<span class="tag t-no">Chưa trả</span>'}[s]||''; }
+
+function renderAll(){
+  const opts = D.hangMuc.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('');
+  $('k-hm').innerHTML = opts;
+  $('f-hm').innerHTML = '<option value="">Tất cả hạng mục</option>'+opts;
+  const nccs=[...new Set(D.khoan.map(k=>k.ncc).filter(Boolean))];
+  $('dl-ncc').innerHTML = nccs.map(n=>`<option value="${esc(n)}">`).join('');
+  renderTong(); renderKhoan(); renderPhieu(); renderDuToan();
+}
+
+function renderTong(){
+  const by={}; D.duToan.forEach(d=>by[d.hangMuc]={dt:d.duToan,tt:0,tra:0});
+  D.khoan.forEach(k=>{ const o=by[k.hangMuc]||(by[k.hangMuc]={dt:0,tt:0,tra:0}); o.tt+=k.thanhTien; o.tra+=k.daTra; });
+  let S={dt:0,tt:0,tra:0}, html='';
+  Object.keys(by).forEach(h=>{ const o=by[h]; S.dt+=o.dt; S.tt+=o.tt; S.tra+=o.tra;
+    if(!o.dt && !o.tt) return;
+    const left=o.dt-o.tt;
+    html+=`<tr><td>${esc(h)}</td><td class="n">${fm(o.dt)}</td><td class="n">${fm(o.tt)}</td><td class="n">${fm(o.tra)}</td><td class="n">${fm(o.tt-o.tra)}</td><td class="n ${left<0?'neg':''}">${o.dt?fm(left):''}</td></tr>`;
+  });
+  $('t-tong').innerHTML = html || '<tr><td colspan="6" class="muted">Chưa có số liệu. Nhập dự toán hoặc thêm khoản chi.</td></tr>';
+  const left=S.dt-S.tt;
+  $('f-tong').innerHTML = `<tr><td>Tổng cộng</td><td class="n">${fm(S.dt)}</td><td class="n">${fm(S.tt)}</td><td class="n">${fm(S.tra)}</td><td class="n">${fm(S.tt-S.tra)}</td><td class="n ${left<0?'neg':''}">${fm(left)}</td></tr>`;
+  $('c-dt').textContent=fm(S.dt); $('c-tt').textContent=fm(S.tt); $('c-dtra').textContent=fm(S.tra); $('c-no').textContent=fm(S.tt-S.tra);
+
+  const n={}; D.khoan.forEach(k=>{ const key=k.ncc||'(chưa ghi)'; const o=n[key]||(n[key]={tt:0,tra:0}); o.tt+=k.thanhTien; o.tra+=k.daTra; });
+  const rows=Object.keys(n).map(k=>[k,n[k]]).filter(x=>x[1].tt-x[1].tra>0).sort((a,b)=>(b[1].tt-b[1].tra)-(a[1].tt-a[1].tra));
+  $('t-ncc').innerHTML = rows.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${fm(o.tt)}</td><td class="n">${fm(o.tra)}</td><td class="n neg">${fm(o.tt-o.tra)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Không còn nợ ai.</td></tr>';
+}
+
+function renderKhoan(){
+  const q=$('q-khoan').value.toLowerCase(), hm=$('f-hm').value, st=$('f-tt').value;
+  const list=D.khoan.filter(k=>(!hm||k.hangMuc===hm)&&(!st||status(k)===st)&&(!q||(k.noiDung+' '+k.ncc+' '+k.ma+' '+k.ghiChu).toLowerCase().includes(q)))
+    .sort((a,b)=>b.ngay.localeCompare(a.ngay)||b.ma.localeCompare(a.ma));
+  let t={tt:0,tra:0};
+  $('t-khoan').innerHTML = list.map(k=>{ t.tt+=k.thanhTien; t.tra+=k.daTra;
+    return `<tr class="click" onclick="openKhoan('${k.ma}')"><td>${k.ma}</td><td>${vnDate(k.ngay)}</td><td>${esc(k.hangMuc)}</td><td>${esc(k.noiDung)}${k.sl?`<div class="muted">${k.sl} ${esc(k.dvt)} × ${fm(k.donGia)}</div>`:''}</td><td class="hide-m">${esc(k.ncc)}</td><td class="n">${fm(k.thanhTien)}</td><td class="n">${fm(k.daTra)}</td><td class="n ${k.conNo>0?'neg':''}">${fm(k.conNo)}</td><td>${tag(status(k))}</td></tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted">Chưa có khoản chi nào.</td></tr>';
+  $('f-khoan').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} khoản)</td><td class="n">${fm(t.tt)}</td><td class="n">${fm(t.tra)}</td><td class="n">${fm(t.tt-t.tra)}</td><td></td></tr>` : '';
+}
+
+function renderPhieu(){
+  const q=$('q-phieu').value.toLowerCase(), m=$('f-thang').value;
+  const km={}; D.khoan.forEach(k=>km[k.ma]=k);
+  const list=D.phieu.filter(p=>(!m||p.ngay.startsWith(m))&&(!q||(p.soPhieu+' '+p.nguoiNhan+' '+p.lyDo+' '+p.maKhoan).toLowerCase().includes(q)))
+    .sort((a,b)=>b.ngay.localeCompare(a.ngay)||b.soPhieu.localeCompare(a.soPhieu,undefined,{numeric:true}));
+  let s=0;
+  $('t-phieu').innerHTML = list.map(p=>{ s+=p.soTien;
+    const kt = p.chiTiet.map(c=>{ const k=km[c.ma]; return esc(c.ma+(k?' · '+k.noiDung:''))+(p.chiTiet.length>1?' <span class="muted">('+fm(c.soTien)+')</span>':''); }).join('<br>');
+    return `<tr class="click" onclick="openPhieu('${p.soPhieu}')"><td>${p.soPhieu}</td><td>${vnDate(p.ngay)}</td><td>${esc(p.nguoiNhan)}</td><td class="hide-m">${kt}</td><td>${esc(p.hinhThuc)}</td><td class="n">${fm(p.soTien)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">Chưa có phiếu chi nào.</td></tr>';
+  $('f-phieu').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} phiếu)</td><td class="n">${fm(s)}</td></tr>` : '';
+}
+
+function renderDuToan(){
+  $('t-dutoan').innerHTML = D.duToan.map(d=>dtRow(d.hangMuc,d.duToan)).join('');
+}
+function dtRow(h,v){ return `<tr><td><input class="dt-h" value="${esc(h)}" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:6px"></td><td class="n"><input class="dt-v" inputmode="numeric" value="${v?fm(v):''}" oninput="money(this)" style="width:150px;text-align:right;padding:7px;border:1px solid var(--line);border-radius:6px"></td><td><button class="btn ghost" onclick="this.closest('tr').remove()">✕</button></td></tr>`; }
+function addDuToanRow(){ $('t-dutoan').insertAdjacentHTML('beforeend',dtRow('',0)); }
+function saveDuToan(){
+  const list=[...$('t-dutoan').querySelectorAll('tr')].map(tr=>({hangMuc:tr.querySelector('.dt-h').value,duToan:num(tr.querySelector('.dt-v').value)}));
+  RUN.withSuccessHandler(()=>{toast('Đã lưu dự toán');load();}).withFailureHandler(fail).saveDuToan(list);
+}
+
+ 
+function calcTT(){ const sl=Number(String($('k-sl').value).replace(',','.'))||0, dg=num($('k-dg').value); if(sl&&dg) $('k-tt').value=fm(sl*dg); }
+function openKhoan(ma){
+  const k = D.khoan.find(x=>x.ma===ma);
+  $('k-title').textContent = k ? 'Sửa khoản chi '+k.ma : 'Thêm khoản chi';
+  $('k-ma').value = k?k.ma:''; $('k-ngay').value = k?k.ngay:today(); $('k-hm').value = k?k.hangMuc:D.hangMuc[0]||'';
+  $('k-nd').value=k?k.noiDung:''; $('k-ncc').value=k?k.ncc:''; $('k-sdt').value=k?k.sdt:'';
+  $('k-sl').value=k&&k.sl?k.sl:''; $('k-dvt').value=k?k.dvt:''; $('k-dg').value=k&&k.donGia?fm(k.donGia):'';
+  $('k-tt').value=k&&k.thanhTien?fm(k.thanhTien):''; $('k-gc').value=k?k.ghiChu:'';
+  $('k-del').style.display = $('k-pay').style.display = k?'':'none';
+  $('m-khoan').classList.add('on');
+}
+function saveKhoan(){
+  const o={ma:$('k-ma').value,ngay:$('k-ngay').value,hangMuc:$('k-hm').value,noiDung:$('k-nd').value.trim(),ncc:$('k-ncc').value.trim(),sdt:$('k-sdt').value.trim(),
+    sl:String($('k-sl').value).replace(',','.'),dvt:$('k-dvt').value.trim(),donGia:num($('k-dg').value),thanhTien:$('k-tt').value?num($('k-tt').value):'',ghiChu:$('k-gc').value.trim()};
+  if(!o.noiDung) return toast('Nhập nội dung');
+  if(!o.thanhTien && !(o.sl&&o.donGia)) return toast('Nhập thành tiền hoặc SL × đơn giá');
+  RUN.withSuccessHandler(ma=>{toast('Đã lưu '+ma);closeM('m-khoan');load();}).withFailureHandler(fail).saveKhoan(o);
+}
+function delKhoan(){
+  const ma=$('k-ma').value; if(!confirm('Xóa khoản chi '+ma+'?')) return;
+  RUN.withSuccessHandler(()=>{toast('Đã xóa');closeM('m-khoan');load();}).withFailureHandler(fail).deleteKhoan(ma);
+}
+function payFromKhoan(){ const ma=$('k-ma').value; closeM('m-khoan'); openPhieu(null,ma); }
+
+ 
+const kRows = () => [...document.querySelectorAll('#p-list .kitem')];
+function fillKhoanList(sel){
+  const selMap={}; (sel||[]).forEach(c=>selMap[c.ma]=c.soTien);
+  const list=D.khoan.filter(k=>k.conNo>0||selMap[k.ma]!=null).sort((a,b)=>a.ma.localeCompare(b.ma));
+  $('p-list').innerHTML = list.map(k=>{
+    const on=selMap[k.ma]!=null, max=k.conNo+(on&&$('p-so').value?selMap[k.ma]:0);
+    return `<div class="kitem${on?' on':''}" data-ma="${esc(k.ma)}" data-max="${max}" data-text="${esc((k.ma+' '+k.noiDung+' '+k.ncc).toLowerCase())}">
+      <input type="checkbox" ${on?'checked':''} onchange="onTick(this)">
+      <span class="kt" onclick="this.previousElementSibling.click()"><b>${esc(k.ma)}</b> · ${esc(k.noiDung)} <span class="muted">(${esc(k.ncc||'')}) – còn ${fm(max)}</span></span>
+      <input class="ka" inputmode="numeric" placeholder="Số tiền" value="${on?fm(selMap[k.ma]):''}" ${on?'':'disabled'} oninput="money(this);sumPhieu()">
+    </div>`;
+  }).join('') || '<div class="muted" style="padding:10px">Không còn khoản chi nào đang nợ.</div>';
+}
+function onTick(cb){
+  const row=cb.closest('.kitem'), a=row.querySelector('.ka');
+  row.classList.toggle('on',cb.checked);
+  if(cb.checked){ a.disabled=false; if(!a.value) a.value=fm(row.dataset.max);
+    const k=D.khoan.find(x=>x.ma===row.dataset.ma); if(k && !$('p-nn').value) $('p-nn').value=k.ncc||''; }
+  else { a.disabled=true; a.value=''; }
+  sumPhieu(); autoLyDo(); filterKhoanList();
+}
+function getChiTiet(){
+  return kRows().filter(r=>r.querySelector('input[type=checkbox]').checked)
+    .map(r=>({ma:r.dataset.ma, soTien:num(r.querySelector('.ka').value), max:Number(r.dataset.max)||0}));
+}
+function sumPhieu(){
+  const ct=getChiTiet(), s=ct.reduce((a,c)=>a+c.soTien,0);
+  $('p-st').value = s ? fm(s) : '';
+  $('p-hint').textContent = ct.length ? `Đã chọn ${ct.length} khoản · tổng ${fm(s)} đ` : 'Tick chọn một hoặc nhiều khoản chi, sửa số tiền từng khoản nếu chỉ trả một phần.';
+}
+function autoLyDo(){
+  if($('p-so').value || $('p-ld').dataset.edited) return;
+  const names=getChiTiet().map(c=>(D.khoan.find(k=>k.ma===c.ma)||{}).noiDung).filter(Boolean);
+  $('p-ld').value = names.length ? 'Thanh toán '+names.join(', ') : '';
+}
+function filterKhoanList(){
+  const q=$('p-find').value.toLowerCase();
+  kRows().forEach(r=>r.style.display = (!q || r.dataset.text.includes(q) || r.querySelector('input[type=checkbox]').checked) ? '' : 'none');
+}
+function openPhieu(so,maKhoan){
+  const p=D.phieu.find(x=>x.soPhieu===so);
+  $('p-title').textContent = p ? 'Phiếu chi '+p.soPhieu : 'Lập phiếu chi';
+  $('p-so').value=p?p.soPhieu:''; $('p-ngay').value=p?p.ngay:today(); $('p-ht').value=p?p.hinhThuc:'Tiền mặt';
+  $('p-find').value=''; delete $('p-ld').dataset.edited;
+  const k0 = maKhoan ? D.khoan.find(k=>k.ma===maKhoan) : null;
+  fillKhoanList(p ? p.chiTiet : (k0 ? [{ma:k0.ma, soTien:Math.max(k0.conNo,0)}] : []));
+  $('p-nn').value=p?p.nguoiNhan:(k0?k0.ncc||'':''); $('p-ld').value=p?p.lyDo:''; $('p-nc').value=p?p.nguoiChi:''; $('p-gc').value=p?p.ghiChu:'';
+  if(!p) autoLyDo();
+  sumPhieu();
+  $('p-del').style.display=$('p-print').style.display=p?'':'none';
+  $('m-phieu').classList.add('on');
+}
+function savePhieu(andPrint){
+  const ct=getChiTiet();
+  if(!ct.length) return toast('Chọn ít nhất một khoản chi');
+  if(ct.some(c=>!c.soTien)) return toast('Nhập số tiền cho từng khoản đã chọn');
+  const o={soPhieu:$('p-so').value,ngay:$('p-ngay').value,nguoiNhan:$('p-nn').value.trim(),
+    chiTiet:ct.map(c=>({ma:c.ma,soTien:c.soTien})),
+    hinhThuc:$('p-ht').value,lyDo:$('p-ld').value.trim(),nguoiChi:$('p-nc').value.trim(),ghiChu:$('p-gc').value.trim()};
+  const over=ct.filter(c=>c.soTien>c.max);
+  if(over.length && !confirm('Số tiền vượt số còn nợ ở: '+over.map(c=>c.ma+' (còn '+fm(c.max)+')').join(', ')+'. Vẫn lưu?')) return;
+  RUN.withSuccessHandler(so=>{
+    toast('Đã lưu phiếu '+so); closeM('m-phieu');
+    RUN.withSuccessHandler(d=>{ D=d; renderAll(); if(andPrint) printPhieu(so); }).getData();
+  }).withFailureHandler(fail).savePhieu(o);
+}
+function delPhieu(){
+  const so=$('p-so').value; if(!confirm('Xóa phiếu chi '+so+'?')) return;
+  RUN.withSuccessHandler(()=>{toast('Đã xóa');closeM('m-phieu');load();}).withFailureHandler(fail).deletePhieu(so);
+}
+
+ 
+function printPhieu(so){
+  const p=D.phieu.find(x=>x.soPhieu===so); if(!p) return;
+  const items=p.chiTiet.map(c=>({c, k:D.khoan.find(x=>x.ma===c.ma)||{}}));
+  const hm=[...new Set(items.map(i=>i.k.hangMuc).filter(Boolean))].join(', ');
+  const lyDo=p.lyDo || ('Thanh toán '+items.map(i=>i.k.noiDung||i.c.ma).join(', '));
+  const detail = items.length>1 ? `<table><tr><th>Mã 编号</th><th>Nội dung 内容</th><th>Thợ / NCC 供应商</th><th style="text-align:right">Số tiền 金额</th></tr>${items.map(i=>`<tr><td>${esc(i.c.ma)}</td><td>${esc(i.k.noiDung||'')}</td><td>${esc(i.k.ncc||'')}</td><td style="text-align:right">${fm(i.c.soTien)}</td></tr>`).join('')}</table>` : '';
+  const [y,m,d]=p.ngay.split('-');
+  $('print').innerHTML = `<div class="pc">
+    <div class="top"><div><b>CÔNG TY TNHH VIỆT THẮNG</b><br>越胜有限公司<br>304/11 Đường số 8, Bình Hưng Hòa, TP.HCM</div><div class="c">Số / 单号: <b>${p.soPhieu}</b><br>Khoản chi / 项目: ${esc(p.maKhoan)}</div></div>
+    <h2>PHIẾU CHI · 付款单</h2>
+    <div class="c"><i>Ngày ${d} tháng ${m} năm ${y} · ${y}年${m}月${d}日</i></div>
+    <div class="row">Họ tên người nhận tiền / 收款人: <b>${esc(p.nguoiNhan)}</b></div>
+    <div class="row">Lý do chi / 付款事由: ${esc(lyDo)} <i>(Sửa sang xưởng mới · 新厂装修${hm?' – '+esc(hm)+(items.length?' '+[...new Set(items.map(i=>zh(i.k.hangMuc)).filter(Boolean))].join(', '):''):''})</i></div>
+    ${detail}
+    <div class="row">Số tiền / 金额: <b>${fm(p.soTien)} đồng (VND)</b> &nbsp; Hình thức / 付款方式: ${esc(p.hinhThuc)} ${zh(p.hinhThuc)}</div>
+    <div class="row">Viết bằng chữ: <i>${docSo(p.soTien)}</i></div>
+    <div class="row">大写金额: <i>${docSoTrung(p.soTien)}</i></div>
+    ${p.ghiChu?`<div class="row">Ghi chú / 备注: ${esc(p.ghiChu)}</div>`:''}
+    <div class="sign">
+      <div><b>Giám đốc</b><br>总经理<br><i>(Ký, họ tên / 签名)</i></div>
+      <div><b>Kế toán</b><br>会计<br><i>(Ký, họ tên / 签名)</i></div>
+      <div><b>Người chi</b><br>付款人<br><i>(Ký, họ tên / 签名)</i><br><br><br><br>${esc(p.nguoiChi)}</div>
+      <div><b>Người nhận tiền</b><br>收款人<br><i>(Ký, họ tên / 签名)</i><br><br><br><br>${esc(p.nguoiNhan)}</div>
+    </div></div>`;
+  setTimeout(()=>window.print(),200);
+}
+
+ 
+function docSo(n){
+  n=Math.round(Number(n)||0); if(n===0) return 'Không đồng';
+  const cs=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'], dv=['','nghìn','triệu','tỷ','nghìn tỷ','triệu tỷ'];
+  function ba(x,full){ const t=Math.floor(x/100), c=Math.floor(x%100/10), d=x%10; let s=[];
+    if(full||t){ s.push(cs[t]+' trăm'); }
+    if(c>1){ s.push(cs[c]+' mươi'); if(d===1) s.push('mốt'); else if(d===5) s.push('lăm'); else if(d) s.push(cs[d]); }
+    else if(c===1){ s.push('mười'); if(d===5) s.push('lăm'); else if(d) s.push(cs[d]); }
+    else if(d){ if(full||t) s.push('lẻ'); s.push(cs[d]); }
+    return s.join(' '); }
+  const groups=[]; let x=n; while(x>0){ groups.push(x%1000); x=Math.floor(x/1000); }
+  let out=[];
+  for(let i=groups.length-1;i>=0;i--){ const g=groups[i]; if(!g) continue;
+    out.push(ba(g, i<groups.length-1)); out.push(dv[i]); }
+  let s=out.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  return s.charAt(0).toUpperCase()+s.slice(1)+' đồng';
+}
+
+ 
+const ZH = {
+  'Chi phí sửa sang xưởng mới':'新厂装修费用','Công ty TNHH Việt Thắng':'越胜有限公司',
+  'Tổng quan':'总览','Khoản chi':'支出项目','Phiếu chi':'付款单','Dự toán':'预算',
+  'Tổng dự toán':'预算总额','Tổng phải chi':'应付总额','Đã thanh toán':'已付款','Còn phải trả':'尚欠金额',
+  'Hạng mục':'类别','Phải chi':'应付','Đã trả':'已付','Còn nợ':'欠款','Còn lại so với dự toán':'预算余额',
+  'Còn nợ theo nhà cung cấp / thợ':'按供应商/工人欠款','Nhà cung cấp / Thợ':'供应商/工人',
+  '+ Thêm khoản chi':'新增支出','Mã':'编号','Ngày':'日期','Nội dung':'内容','Thành tiền':'金额','Trạng thái':'状态',
+  '+ Lập phiếu chi':'开付款单','Số phiếu':'单号','Người nhận':'收款人','Hình thức':'付款方式','Số tiền':'金额',
+  'Dự toán (đ)':'预算(越南盾)','+ Thêm hạng mục':'新增类别','Lưu dự toán':'保存预算',
+  'Thêm khoản chi':'新增支出','Lập phiếu chi':'开付款单','Nội dung công việc / vật tư':'工作/材料内容','SĐT':'电话',
+  'Số lượng':'数量','ĐVT':'单位','Đơn giá':'单价','Ghi chú':'备注',
+  'Xóa':'删除','Đóng':'关闭','Lưu':'保存','Lưu & In':'保存并打印','In phiếu':'打印',
+  'Chi cho khoản (chọn được nhiều khoản)':'付款项目(可多选)','Tổng số tiền':'总金额','Lý do chi':'付款事由','Người chi':'付款人',
+  'Đã trả đủ':'已付清','Trả một phần':'部分付款','Chưa trả':'未付','Tổng cộng':'合计',
+  'Tất cả hạng mục':'全部类别','Tất cả trạng thái':'全部状态','Tiền mặt':'现金','Chuyển khoản':'转账',
+  'Xây dựng / Sửa chữa':'建筑/维修','Mái / Trần':'屋顶/天花板','Nền / Sàn':'地基/地面','Điện':'电','Nước':'水',
+  'Sơn':'油漆','Cửa / Cổng':'门/大门','PCCC':'消防','Lắp đặt máy móc':'机器安装','Nhân công':'人工',
+  'Vận chuyển':'运输','Khác':'其他'
+};
+const ZH_PREFIX = [['Sửa khoản chi','修改支出'],['Phiếu chi ','付款单']];
+const zh = t => ZH[t] || '';
+function addZh(){
+  document.querySelectorAll('h1,h3,header small,nav button,th,label,button,.card .l,.tag,td').forEach(el=>{
+    if (el.children.length || el.closest('#print')) return;
+    const t = el.textContent.trim(); let z = ZH[t];
+    if (!z && el.tagName === 'H3') { const p = ZH_PREFIX.find(x => t.startsWith(x[0])); if (p) z = p[1]; }
+    if (z) el.insertAdjacentHTML('beforeend', ' <span class="zh">'+z+'</span>');
+  });
+  document.querySelectorAll('option:not([data-zh])').forEach(o=>{
+    if (!o.hasAttribute('value')) o.value = o.textContent;
+    const z = ZH[o.textContent.trim()]; if (z) o.textContent += ' · ' + z;
+    o.dataset.zh = 1;
+  });
+}
+let zhT; new MutationObserver(() => { clearTimeout(zhT); zhT = setTimeout(addZh, 20); }).observe(document.body, {childList:true, subtree:true});
+addZh();
+
+ 
+function docSoTrung(n){
+  n = Math.round(Number(n)||0); if (!n) return '零越南盾整';
+  const d='零壹贰叁肆伍陆柒捌玖', u=['','拾','佰','仟'], big=['','万','亿','万亿'];
+  const sec = x => { let s='', z=false; for (let i=3;i>=0;i--){ const v=Math.floor(x/Math.pow(10,i))%10; if(!v){ if(s) z=true; } else { if(z){ s+='零'; z=false; } s+=d[v]+u[i]; } } return s; };
+  const parts=[]; while(n>0){ parts.push(n%10000); n=Math.floor(n/10000); }
+  let res='', gap=false;
+  for (let i=parts.length-1;i>=0;i--){ const g=parts[i]; if(!g){ if(res) gap=true; continue; } if(res && (gap || g<1000)) res+='零'; gap=false; res+=sec(g)+big[i]; }
+  return res+'越南盾整';
+}
+
+load();
+</script>
+</body>
+</html>
