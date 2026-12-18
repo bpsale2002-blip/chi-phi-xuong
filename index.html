@@ -311,7 +311,7 @@ function renderKhoan(){
     .sort((a,b)=>b.ngay.localeCompare(a.ngay)||b.ma.localeCompare(a.ma));
   let t={tt:0,tra:0};
   $('t-khoan').innerHTML = list.map(k=>{ t.tt+=k.thanhTien; t.tra+=k.daTra;
-    return `<tr class="click" onclick="openKhoan('${k.ma}')"><td>${k.ma}</td><td>${vnDate(k.ngay)}</td><td>${esc(k.hangMuc)}</td><td>${esc(k.noiDung)}${k.sl?`<div class="muted">${k.sl} ${esc(k.dvt)} × ${fm(k.donGia)}</div>`:''}</td><td class="hide-m">${esc(k.ncc)}</td><td class="n">${fm(k.thanhTien)}</td><td class="n">${fm(k.daTra)}</td><td class="n ${k.conNo>0?'neg':''}">${fm(k.conNo)}</td><td>${tag(status(k))}</td></tr>`;
+    return `<tr class="click" onclick="openKhoan('${k.ma}')"><td>${k.ma}</td><td>${vnDate(k.ngay)}</td><td>${esc(k.hangMuc)}</td><td>${esc(k.noiDung)}${zt(k.noiDung)}${k.sl?`<div class="muted">${k.sl} ${esc(k.dvt)} × ${fm(k.donGia)}</div>`:''}</td><td class="hide-m">${esc(k.ncc)}</td><td class="n">${fm(k.thanhTien)}</td><td class="n">${fm(k.daTra)}</td><td class="n ${k.conNo>0?'neg':''}">${fm(k.conNo)}</td><td>${tag(status(k))}</td></tr>`;
   }).join('') || '<tr><td colspan="9" class="muted">Chưa có khoản chi nào.</td></tr>';
   $('f-khoan').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} khoản)</td><td class="n">${fm(t.tt)}</td><td class="n">${fm(t.tra)}</td><td class="n">${fm(t.tt-t.tra)}</td><td></td></tr>` : '';
 }
@@ -323,7 +323,7 @@ function renderPhieu(){
     .sort((a,b)=>b.ngay.localeCompare(a.ngay)||b.soPhieu.localeCompare(a.soPhieu,undefined,{numeric:true}));
   let s=0;
   $('t-phieu').innerHTML = list.map(p=>{ s+=p.soTien;
-    const kt = p.chiTiet.map(c=>{ const k=km[c.ma]; return esc(c.ma+(k?' · '+k.noiDung:''))+(p.chiTiet.length>1?' <span class="muted">('+fm(c.soTien)+')</span>':''); }).join('<br>');
+    const kt = p.chiTiet.map(c=>{ const k=km[c.ma]; return esc(c.ma+(k?' · '+k.noiDung:''))+(k?zt(k.noiDung):'')+(p.chiTiet.length>1?' <span class="muted">('+fm(c.soTien)+')</span>':''); }).join('<br>');
     return `<tr class="click" onclick="openPhieu('${p.soPhieu}')"><td>${p.soPhieu}</td><td>${vnDate(p.ngay)}</td><td>${esc(p.nguoiNhan)}</td><td class="hide-m">${kt}</td><td>${esc(p.hinhThuc)}</td><td class="n">${fm(p.soTien)}</td></tr>`;
   }).join('') || '<tr><td colspan="6" class="muted">Chưa có phiếu chi nào.</td></tr>';
   $('f-phieu').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} phiếu)</td><td class="n">${fm(s)}</td></tr>` : '';
@@ -373,7 +373,7 @@ function fillKhoanList(sel){
     const on=selMap[k.ma]!=null, max=k.conNo+(on&&$('p-so').value?selMap[k.ma]:0);
     return `<div class="kitem${on?' on':''}" data-ma="${esc(k.ma)}" data-max="${max}" data-text="${esc((k.ma+' '+k.noiDung+' '+k.ncc).toLowerCase())}">
       <input type="checkbox" ${on?'checked':''} onchange="onTick(this)">
-      <span class="kt" onclick="this.previousElementSibling.click()"><b>${esc(k.ma)}</b> · ${esc(k.noiDung)} <span class="muted">(${esc(k.ncc||'')}) – còn ${fm(max)}</span></span>
+      <span class="kt" onclick="this.previousElementSibling.click()"><b>${esc(k.ma)}</b> · ${esc(k.noiDung)}${zt(k.noiDung)} <span class="muted">(${esc(k.ncc||'')}) – còn ${fm(max)}</span></span>
       <input class="ka" inputmode="numeric" placeholder="Số tiền" value="${on?fm(selMap[k.ma]):''}" ${on?'':'disabled'} oninput="money(this);sumPhieu()">
     </div>`;
   }).join('') || '<div class="muted" style="padding:10px">Không còn khoản chi nào đang nợ.</div>';
@@ -442,19 +442,19 @@ function printPhieu(so){
   const items=p.chiTiet.map(c=>({c, k:D.khoan.find(x=>x.ma===c.ma)||{}}));
   const hm=[...new Set(items.map(i=>i.k.hangMuc).filter(Boolean))].join(', ');
   const lyDo=p.lyDo || ('Thanh toán '+items.map(i=>i.k.noiDung||i.c.ma).join(', '));
-  const detail = items.length>1 ? `<table><tr><th>Mã 编号</th><th>Nội dung 内容</th><th>Thợ / NCC 供应商</th><th style="text-align:right">Số tiền 金额</th></tr>${items.map(i=>`<tr><td>${esc(i.c.ma)}</td><td>${esc(i.k.noiDung||'')}</td><td>${esc(i.k.ncc||'')}</td><td style="text-align:right">${fm(i.c.soTien)}</td></tr>`).join('')}</table>` : '';
+  const detail = items.length>1 ? `<table><tr><th>Mã 编号</th><th>Nội dung 内容</th><th>Thợ / NCC 供应商</th><th style="text-align:right">Số tiền 金额</th></tr>${items.map(i=>`<tr><td>${esc(i.c.ma)}</td><td>${esc(i.k.noiDung||'')}${zt(i.k.noiDung)}</td><td>${esc(i.k.ncc||'')}</td><td style="text-align:right">${fm(i.c.soTien)}</td></tr>`).join('')}</table>` : '';
   const [y,m,d]=p.ngay.split('-');
   $('print').innerHTML = `<div class="pc">
     <div class="top"><div><b>CÔNG TY TNHH VIỆT THẮNG</b><br>越胜有限公司<br>304/11 Đường số 8, Bình Hưng Hòa, TP.HCM</div><div class="c">Số / 单号: <b>${p.soPhieu}</b><br>Khoản chi / 项目: ${esc(p.maKhoan)}</div></div>
     <h2>PHIẾU CHI · 付款单</h2>
     <div class="c"><i>Ngày ${d} tháng ${m} năm ${y} · ${y}年${m}月${d}日</i></div>
     <div class="row">Họ tên người nhận tiền / 收款人: <b>${esc(p.nguoiNhan)}</b></div>
-    <div class="row">Lý do chi / 付款事由: ${esc(lyDo)} <i>(Sửa sang xưởng mới · 新厂装修${hm?' – '+esc(hm)+(items.length?' '+[...new Set(items.map(i=>zh(i.k.hangMuc)).filter(Boolean))].join(', '):''):''})</i></div>
+    <div class="row">Lý do chi / 付款事由: ${esc(lyDo)}${p.lyDo?zt(p.lyDo):' '+items.map(i=>zt(i.k.noiDung)).join('')} <i>(Sửa sang xưởng mới · 新厂装修${hm?' – '+esc(hm)+(items.length?' '+[...new Set(items.map(i=>zh(i.k.hangMuc)).filter(Boolean))].join(', '):''):''})</i></div>
     ${detail}
     <div class="row">Số tiền / 金额: <b>${fm(p.soTien)} đồng (VND)</b> &nbsp; Hình thức / 付款方式: ${esc(p.hinhThuc)} ${zh(p.hinhThuc)}</div>
     <div class="row">Viết bằng chữ: <i>${docSo(p.soTien)}</i></div>
     <div class="row">大写金额: <i>${docSoTrung(p.soTien)}</i></div>
-    ${p.ghiChu?`<div class="row">Ghi chú / 备注: ${esc(p.ghiChu)}</div>`:''}
+    ${p.ghiChu?`<div class="row">Ghi chú / 备注: ${esc(p.ghiChu)}${zt(p.ghiChu)}</div>`:''}
     <div class="sign">
       <div><b>Giám đốc</b><br>总经理<br><i>(Ký, họ tên / 签名)</i></div>
       <div><b>Kế toán</b><br>会计<br><i>(Ký, họ tên / 签名)</i></div>
@@ -503,17 +503,18 @@ const ZH = {
   'Vận chuyển':'运输','Khác':'其他'
 };
 const ZH_PREFIX = [['Sửa khoản chi','修改支出'],['Phiếu chi ','付款单']];
-const zh = t => ZH[t] || '';
+const zh = t => { t=String(t==null?'':t).trim(); return ZH[t] || (D.zh && D.zh[t]) || ''; };
+const zt = t => { const z = zh(t); return z && z !== String(t).trim() ? ' <span class="zh">'+esc(z)+'</span>' : ''; };
 function addZh(){
   document.querySelectorAll('h1,h3,header small,nav button,th,label,button,.card .l,.tag,td').forEach(el=>{
     if (el.children.length || el.closest('#print')) return;
-    const t = el.textContent.trim(); let z = ZH[t];
+    const t = el.textContent.trim(); let z = zh(t);
     if (!z && el.tagName === 'H3') { const p = ZH_PREFIX.find(x => t.startsWith(x[0])); if (p) z = p[1]; }
     if (z) el.insertAdjacentHTML('beforeend', ' <span class="zh">'+z+'</span>');
   });
   document.querySelectorAll('option:not([data-zh])').forEach(o=>{
     if (!o.hasAttribute('value')) o.value = o.textContent;
-    const z = ZH[o.textContent.trim()]; if (z) o.textContent += ' · ' + z;
+    const z = zh(o.textContent.trim()); if (z) o.textContent += ' · ' + z;
     o.dataset.zh = 1;
   });
 }
