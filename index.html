@@ -42,6 +42,7 @@
   .dlg input,.dlg select,.dlg textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
   .acts .left{margin-right:auto}
+  .btn.sm{padding:5px 9px;font-size:13px}
   .klist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}
   .kitem{display:flex;gap:8px;align-items:center;padding:7px 9px;border-bottom:1px solid var(--line)}
   .kitem:last-child{border-bottom:0}
@@ -129,7 +130,7 @@
       <input type="month" id="f-thang" onchange="renderPhieu()">
     </div>
     <div class="box"><table>
-      <thead><tr><th>Số phiếu</th><th>Ngày</th><th>Người nhận</th><th class="hide-m">Khoản chi</th><th>Hình thức</th><th class="n">Số tiền</th></tr></thead>
+      <thead><tr><th>Số phiếu</th><th>Ngày</th><th>Người nhận</th><th class="hide-m">Khoản chi</th><th>Hình thức</th><th class="n">Số tiền</th><th>In / Xuất</th></tr></thead>
       <tbody id="t-phieu"></tbody><tfoot id="f-phieu"></tfoot>
     </table></div>
     <div class="muted">Bấm vào một phiếu để sửa hoặc in.</div>
@@ -194,6 +195,7 @@
   <div class="acts">
     <button class="btn red left" id="p-del" onclick="delPhieu()">Xóa</button>
     <button class="btn ghost" id="p-print" onclick="printPhieu(document.getElementById('p-so').value)">In phiếu</button>
+    <button class="btn ghost" id="p-pdf" onclick="exportPhieu(document.getElementById('p-so').value,'pdf')">Lưu PDF</button>
     <button class="btn ghost" onclick="closeM('m-phieu')">Đóng</button>
     <button class="btn" onclick="savePhieu(false)">Lưu</button>
     <button class="btn" id="p-saveprint" onclick="savePhieu(true)">Lưu &amp; In</button>
@@ -211,6 +213,8 @@
 <div id="print"></div>
 <div id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 let D = {hangMuc:[],duToan:[],khoan:[],phieu:[]};
 const $ = id => document.getElementById(id);
@@ -324,9 +328,9 @@ function renderPhieu(){
   let s=0;
   $('t-phieu').innerHTML = list.map(p=>{ s+=p.soTien;
     const kt = p.chiTiet.map(c=>{ const k=km[c.ma]; return esc(c.ma+(k?' · '+k.noiDung:''))+(k?zt(k.noiDung):'')+(p.chiTiet.length>1?' <span class="muted">('+fm(c.soTien)+')</span>':''); }).join('<br>');
-    return `<tr class="click" onclick="openPhieu('${p.soPhieu}')"><td>${p.soPhieu}</td><td>${vnDate(p.ngay)}</td><td>${esc(p.nguoiNhan)}</td><td class="hide-m">${kt}</td><td>${esc(p.hinhThuc)}</td><td class="n">${fm(p.soTien)}</td></tr>`;
-  }).join('') || '<tr><td colspan="6" class="muted">Chưa có phiếu chi nào.</td></tr>';
-  $('f-phieu').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} phiếu)</td><td class="n">${fm(s)}</td></tr>` : '';
+    return `<tr class="click" onclick="openPhieu('${p.soPhieu}')"><td>${p.soPhieu}</td><td>${vnDate(p.ngay)}</td><td>${esc(p.nguoiNhan)}</td><td class="hide-m">${kt}</td><td>${esc(p.hinhThuc)}</td><td class="n">${fm(p.soTien)}</td><td style="white-space:nowrap"><button class="btn ghost sm" onclick="event.stopPropagation();printPhieu('${p.soPhieu}')">In</button> <button class="btn ghost sm" onclick="event.stopPropagation();exportPhieu('${p.soPhieu}','pdf')">PDF</button> <button class="btn ghost sm" onclick="event.stopPropagation();exportPhieu('${p.soPhieu}','png')">Ảnh</button></td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">Chưa có phiếu chi nào.</td></tr>';
+  $('f-phieu').innerHTML = list.length ? `<tr><td colspan="5">Cộng (${list.length} phiếu)</td><td class="n">${fm(s)}</td><td></td></tr>` : '';
 }
 
 function renderDuToan(){
@@ -414,7 +418,7 @@ function openPhieu(so,maKhoan){
   $('p-nn').value=p?p.nguoiNhan:(k0?k0.ncc||'':''); $('p-ld').value=p?p.lyDo:''; $('p-nc').value=p?p.nguoiChi:''; $('p-gc').value=p?p.ghiChu:'';
   if(!p) autoLyDo();
   sumPhieu();
-  $('p-del').style.display=$('p-print').style.display=p?'':'none';
+  $('p-del').style.display=$('p-print').style.display=$('p-pdf').style.display=p?'':'none';
   $('m-phieu').classList.add('on');
 }
 function savePhieu(andPrint){
@@ -461,7 +465,7 @@ function printPhieu(so){
       <div><b>Người chi</b><br>付款人<br><i>(Ký, họ tên / 签名)</i><br><br><br><br>${esc(p.nguoiChi)}</div>
       <div><b>Người nhận tiền</b><br>收款人<br><i>(Ký, họ tên / 签名)</i><br><br><br><br>${esc(p.nguoiNhan)}</div>
     </div></div>`;
-  setTimeout(()=>window.print(),200);
+  if(!window.__noPrint) setTimeout(()=>window.print(),200);
 }
 
  
@@ -500,7 +504,8 @@ const ZH = {
   'Tất cả hạng mục':'全部类别','Tất cả trạng thái':'全部状态','Tiền mặt':'现金','Chuyển khoản':'转账',
   'Xây dựng / Sửa chữa':'建筑/维修','Mái / Trần':'屋顶/天花板','Nền / Sàn':'地基/地面','Điện':'电','Nước':'水',
   'Sơn':'油漆','Cửa / Cổng':'门/大门','PCCC':'消防','Lắp đặt máy móc':'机器安装','Nhân công':'人工',
-  'Vận chuyển':'运输','Khác':'其他'
+  'Vận chuyển':'运输','Khác':'其他',
+  'In / Xuất':'打印/导出','In':'打印','Ảnh':'图片','Lưu PDF':'保存PDF'
 };
 const ZH_PREFIX = [['Sửa khoản chi','修改支出'],['Phiếu chi ','付款单']];
 const zh = t => { t=String(t==null?'':t).trim(); return ZH[t] || (D.zh && D.zh[t]) || ''; };
@@ -530,6 +535,28 @@ function docSoTrung(n){
   let res='', gap=false;
   for (let i=parts.length-1;i>=0;i--){ const g=parts[i]; if(!g){ if(res) gap=true; continue; } if(res && (gap || g<1000)) res+='零'; gap=false; res+=sec(g)+big[i]; }
   return res+'越南盾整';
+}
+
+ 
+async function exportPhieu(so, kind){
+  if(!so) return;
+  if(typeof html2canvas==='undefined' || (kind==='pdf' && !window.jspdf)) return toast('Chưa tải xong thư viện, thử lại sau vài giây');
+  window.__noPrint=true; printPhieu(so); window.__noPrint=false;
+  const box=document.createElement('div');
+  box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;padding:28px 34px;background:#fff';
+  box.innerHTML=$('print').innerHTML; document.body.appendChild(box);
+  toast('Đang tạo file…');
+  try{
+    const c=await html2canvas(box,{scale:2.5,backgroundColor:'#ffffff'});
+    let blob, name='Phieu chi '+so;
+    if(kind==='png'){ blob=await new Promise(r=>c.toBlob(r,'image/png')); name+='.png'; }
+    else { const pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a5'}); const w=148-16, h=c.height*w/c.width;
+      pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',8,8,w,Math.min(h,210-16)); blob=pdf.output('blob'); name+='.pdf'; }
+    const file=new File([blob],name,{type:blob.type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:name}); toast('Đã mở bảng chia sẻ: chọn In hoặc Lưu'); return; }catch(e){ if(e.name==='AbortError') return; } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000); toast('Đã lưu '+name);
+  }catch(e){ fail(e); } finally { box.remove(); }
 }
 
 load();
